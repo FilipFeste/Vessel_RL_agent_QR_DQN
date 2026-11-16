@@ -1,0 +1,8 @@
+numpy>=2.0
+scipy
+matplotlib
+gymnasium>=1.0
+torch>=2.0
+sb3-contrib>=2.3
+stable-baselines3>=2.3
+mcsimpy @ git+https://github.com/NTNU-MCS/mcsimpy.git@3348bf1

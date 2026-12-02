@@ -67,3 +67,20 @@ def run_baseline_episode(env: GunnerusPathEnv, ctrl: LOSPIDController, scenario=
         done = term or trunc
     return dict(ret=total, outcome=info.get("outcome", "timeout"), mean_abs_e=float(np.mean(errs)),
                 max_abs_e=float(np.max(errs)), steps=env.step_count)
+
+
+def make_baseline(env):
+    """Scripted path-following reference for any setup: LOS-PID for the
+    yaw-moment environments, the "offset 0" action for the heading-offset
+    environment (v3), where the autopilot *is* LOS-PID."""
+    if hasattr(env, "baseline_action"):  # v4/v5: offset changes, steer the offset back to 0
+        return lambda info: env.baseline_action()
+    if hasattr(env, "BASELINE_ACTION"):
+        return lambda info: env.BASELINE_ACTION
+    ctrl = LOSPIDController(env)
+    ctrl.reset()
+    return ctrl.act
+
+
+def hard_starboard(env) -> int:
+    return env.HARD_STARBOARD if hasattr(env, "HARD_STARBOARD") else len(env.ACTION_LEVELS) - 1

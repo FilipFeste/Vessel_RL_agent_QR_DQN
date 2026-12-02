@@ -1,0 +1,43 @@
+evaluating C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_r3_p500 with collision penalty -500.0
+candidate members: [0, 1, 2, 3, 4]
+  seed 0: mean quantile spread 2.812 -> ok
+  seed 1: mean quantile spread 3.653 -> ok
+  seed 2: mean quantile spread 2.445 -> ok
+  seed 3: mean quantile spread 2.954 -> ok
+  seed 4: mean quantile spread 2.139 -> ok
+ensemble members: [0, 1, 2, 3, 4]
+train        ensemble: collision=0.65 success=0.35 ret=-210.7 |e|=2.5 ale=0.593 epi=18.586 epiq=18.582 | baseline collision=0.60
+test_ale     ensemble: collision=0.70 success=0.30 ret=-252.4 |e|=2.6 ale=0.675 epi=18.014 epiq=18.009 | baseline collision=0.80
+no_target    ensemble: collision=0.00 success=1.00 ret= 193.4 |e|=1.9 ale=0.363 epi=21.352 epiq=21.351 | baseline collision=0.00
+epi_speed2   ensemble: collision=1.00 success=0.00 ret=-442.7 |e|=3.0 ale=0.746 epi=16.360 epiq=16.349 | baseline collision=1.00
+epi_speed3   ensemble: collision=1.00 success=0.00 ret=-433.5 |e|=2.6 ale=0.671 epi=16.945 epiq=16.939 | baseline collision=1.00
+epi_speed4   ensemble: collision=1.00 success=0.00 ret=-422.1 |e|=2.3 ale=0.655 epi=17.359 epiq=17.351 | baseline collision=0.95
+epi_speed5   ensemble: collision=1.00 success=0.00 ret=-417.4 |e|=2.2 ale=0.580 epi=17.857 epiq=17.855 | baseline collision=0.85
+epi_speed6   ensemble: collision=0.80 success=0.20 ret=-319.4 |e|=3.2 ale=0.634 epi=17.923 epiq=17.921 | baseline collision=0.65
+epi_speed8   ensemble: collision=1.00 success=0.00 ret=-426.6 |e|=2.9 ale=0.584 epi=17.974 epiq=17.973 | baseline collision=0.95
+epi_speed10  ensemble: collision=0.85 success=0.15 ret=-342.5 |e|=3.4 ale=0.660 epi=19.331 epiq=19.328 | baseline collision=0.80
+  cal state 0: t0=26s dist=280m  emp std=93.46  pred ale=0.719 epi=15.748  Q=50.5 emp mean=-255.0
+  cal state 1: t0=39s dist=191m  emp std=0.00  pred ale=0.750 epi=15.590  Q=50.0 emp mean=-354.0
+  cal state 2: t0=97s dist=313m  emp std=142.52  pred ale=0.715 epi=16.819  Q=51.0 emp mean=-231.0
+  cal state 3: t0=27s dist=260m  emp std=17.44  pred ale=0.682 epi=16.314  Q=49.9 emp mean=-360.1
+  cal state 4: t0=59s dist=198m  emp std=0.00  pred ale=0.777 epi=16.910  Q=51.8 emp mean=-391.0
+  cal state 5: t0=66s dist=344m  emp std=122.84  pred ale=0.601 epi=16.539  Q=51.3 emp mean=-242.5
+  cal state 6: t0=67s dist=400m  emp std=0.00  pred ale=0.466 epi=17.724  Q=54.8 emp mean=63.3
+  cal state 7: t0=41s dist=204m  emp std=0.05  pred ale=0.790 epi=15.720  Q=51.3 emp mean=-395.4
+  cal state 8: t0=57s dist=340m  emp std=135.68  pred ale=0.622 epi=17.022  Q=54.0 emp mean=-210.0
+  cal state 10: t0=22s dist=424m  emp std=65.86  pred ale=0.545 epi=16.076  Q=50.6 emp mean=-253.3
+  cal state 11: t0=65s dist=172m  emp std=0.00  pred ale=0.636 epi=17.347  Q=50.7 emp mean=-441.6
+  cal state 12: t0=56s dist=378m  emp std=81.45  pred ale=0.511 epi=18.605  Q=54.9 emp mean=-177.1
+  cal state 13: t0=17s dist=278m  emp std=105.31  pred ale=0.616 epi=15.932  Q=43.7 emp mean=-214.2
+  cal state 14: t0=55s dist=124m  emp std=0.00  pred ale=0.751 epi=17.525  Q=50.8 emp mean=-467.7
+  cal state 15: t0=29s dist=186m  emp std=8.74  pred ale=0.880 epi=15.816  Q=50.9 emp mean=-378.5
+  cal state 16: t0=120s dist=100m  emp std=0.00  pred ale=0.895 epi=15.351  Q=49.3 emp mean=46.3
+  cal state 17: t0=18s dist=265m  emp std=126.43  pred ale=0.622 epi=15.850  Q=50.6 emp mean=-270.8
+  cal state 18: t0=86s dist=287m  emp std=0.00  pred ale=0.499 epi=20.273  Q=54.6 emp mean=63.3
+  cal state 19: t0=99s dist=189m  emp std=0.00  pred ale=0.811 epi=16.410  Q=50.8 emp mean=-405.4
+  cal state 20: t0=77s dist=550m  emp std=102.24  pred ale=0.485 epi=17.269  Q=56.0 emp mean=-168.8
+  cal state 21: t0=34s dist=171m  emp std=0.00  pred ale=0.789 epi=15.187  Q=49.7 emp mean=-383.0
+  cal state 22: t0=78s dist=442m  emp std=121.63  pred ale=0.580 epi=17.053  Q=53.0 emp mean=-215.3
+  cal state 23: t0=27s dist=196m  emp std=15.61  pred ale=0.942 epi=15.896  Q=49.9 emp mean=-321.3
+  cal state 24: t0=29s dist=500m  emp std=111.42  pred ale=0.349 epi=18.027  Q=56.4 emp mean=-106.1
+done; see results/crossing/summary.md

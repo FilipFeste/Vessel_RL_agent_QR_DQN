@@ -1,0 +1,260 @@
+% refs.bib -- references for the TMR06 deep-dive paper.
+% Entries marked VERIFY were written from memory or from secondary sources.
+% Check authors, pages and DOI against the original before submission.
+% Comment lines outside the entries are ignored by BibTeX.
+
+% ---------------------------------------------------------------------------
+% Uncertainty in (deep) reinforcement learning
+% ---------------------------------------------------------------------------
+
+% Checked: arXiv metadata. Workshop paper, not a regular peer-reviewed publication.
+@inproceedings{clements2020estimating,
+  author    = {Clements, William R. and Van Delft, Bastien and Robaglia, Beno{\^\i}t-Marie and Slaoui, Reda Bahi and Toth, S{\'e}bastien},
+  title     = {Estimating Risk and Uncertainty in Deep Reinforcement Learning},
+  booktitle = {ICML 2020 Workshop on Uncertainty and Robustness in Deep Learning},
+  year      = {2020},
+  note      = {arXiv:1905.09638}
+}
+
+% Checked against the PDF (journal, volume, issue, first page, DOI). Last page inferred from 12 pages.
+@article{hoel2023ensemble,
+  author  = {Hoel, Carl-Johan and Wolff, Krister and Laine, Leo},
+  title   = {Ensemble Quantile Networks: Uncertainty-Aware Reinforcement Learning With Applications in Autonomous Driving},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {24},
+  number  = {6},
+  pages   = {6030--6041},
+  year    = {2023},
+  doi     = {10.1109/TITS.2023.3251376}
+}
+
+% Checked: authors, title, journal, volume, issue, first page. VERIFY: last page and DOI.
+@article{hullermeier2021aleatoric,
+  author  = {H{\"u}llermeier, Eyke and Waegeman, Willem},
+  title   = {Aleatoric and Epistemic Uncertainty in Machine Learning: An Introduction to Concepts and Methods},
+  journal = {Machine Learning},
+  volume  = {110},
+  number  = {3},
+  pages   = {457--506},
+  year    = {2021},
+  doi     = {10.1007/s10994-021-05946-3}
+}
+
+% Checked: authors, title, arXiv id, AAAI copyright. VERIFY: venue (likely AIIDE 2022), volume, pages.
+@inproceedings{lockwood2022review,
+  author    = {Lockwood, Owen and Si, Mei},
+  title     = {A Review of Uncertainty for Deep Reinforcement Learning},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment},
+  volume    = {18},
+  year      = {2022},
+  note      = {arXiv:2208.09052}
+}
+
+% VERIFY: volume/number/pages.
+@inproceedings{dabney2018distributional,
+  author    = {Dabney, Will and Rowland, Mark and Bellemare, Marc G. and Munos, R{\'e}mi},
+  title     = {Distributional Reinforcement Learning With Quantile Regression},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {32},
+  year      = {2018}
+}
+
+% Not cited in main.tex at present (IQN). VERIFY pages.
+@inproceedings{dabney2018implicit,
+  author    = {Dabney, Will and Ostrovski, Georg and Silver, David and Munos, R{\'e}mi},
+  title     = {Implicit Quantile Networks for Distributional Reinforcement Learning},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {1096--1105},
+  year      = {2018}
+}
+
+% Listed in the reference list of Lockwood & Si. VERIFY pages.
+@inproceedings{osband2018randomized,
+  author    = {Osband, Ian and Aslanides, John and Cassirer, Albin},
+  title     = {Randomized Prior Functions for Deep Reinforcement Learning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {31},
+  year      = {2018}
+}
+
+% Cited by Clements et al. for randomized MAP sampling (anchored ensembles).
+% VERIFY: Clements et al. list it as "Uncertainty in neural networks: Bayesian ensembling" with
+% Zaki, Brintrup, Anastassacos and Neely; the AISTATS version below has a slightly different
+% title and author list. Check which one you cite.
+@inproceedings{pearce2020uncertainty,
+  author    = {Pearce, Tim and Leibfried, Felix and Brintrup, Alexandra and Zaki, Mohamed and Neely, Andy},
+  title     = {Uncertainty in Neural Networks: Approximately {Bayesian} Ensembling},
+  booktitle = {Proceedings of the 23rd International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {108},
+  pages     = {234--244},
+  year      = {2020}
+}
+
+@article{mnih2015human,
+  author  = {Mnih, Volodymyr and Kavukcuoglu, Koray and Silver, David and Rusu, Andrei A. and Veness, Joel and Bellemare, Marc G. and Graves, Alex and Riedmiller, Martin and Fidjeland, Andreas K. and Ostrovski, Georg and Petersen, Stig and Beattie, Charles and Sadik, Amir and Antonoglou, Ioannis and King, Helen and Kumaran, Dharshan and Wierstra, Daan and Legg, Shane and Hassabis, Demis},
+  title   = {Human-level control through deep reinforcement learning},
+  journal = {Nature},
+  volume  = {518},
+  number  = {7540},
+  pages   = {529--533},
+  year    = {2015},
+  doi     = {10.1038/nature14236}
+}
+
+@misc{schulman2017ppo,
+  author       = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  title        = {Proximal Policy Optimization Algorithms},
+  year         = {2017},
+  howpublished = {arXiv:1707.06347}
+}
+
+@article{sutton1999mdps,
+  author  = {Sutton, Richard S. and Precup, Doina and Singh, Satinder},
+  title   = {Between {MDPs} and semi-{MDPs}: A framework for temporal abstraction in reinforcement learning},
+  journal = {Artificial Intelligence},
+  volume  = {112},
+  number  = {1--2},
+  pages   = {181--211},
+  year    = {1999}
+}
+
+% VERIFY pages.
+@inproceedings{pardo2018time,
+  author    = {Pardo, Fabio and Tavakoli, Arash and Levdik, Vitaly and Kormushev, Petar},
+  title     = {Time Limits in Reinforcement Learning},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {4045--4054},
+  year      = {2018}
+}
+
+@article{koenker1978regression,
+  author  = {Koenker, Roger and Bassett, Gilbert},
+  title   = {Regression Quantiles},
+  journal = {Econometrica},
+  volume  = {46},
+  number  = {1},
+  pages   = {33--50},
+  year    = {1978}
+}
+
+% ---------------------------------------------------------------------------
+% DRL for surface vessels
+% ---------------------------------------------------------------------------
+
+% Checked: authors, title, DOI. VERIFY: page numbers.
+@article{meyer2020taming,
+  author  = {Meyer, Eivind and Robinson, Haakon and Rasheed, Adil and San, Omer},
+  title   = {Taming an Autonomous Surface Vehicle for Path Following and Collision Avoidance Using Deep Reinforcement Learning},
+  journal = {IEEE Access},
+  volume  = {8},
+  pages   = {41466--41481},
+  year    = {2020},
+  doi     = {10.1109/ACCESS.2020.2976586}
+}
+
+% VERIFY all fields.
+@article{meyer2020colreg,
+  author  = {Meyer, Eivind and Heiberg, Amalie and Rasheed, Adil and San, Omer},
+  title   = {{COLREG}-Compliant Collision Avoidance for Unmanned Surface Vehicle Using Deep Reinforcement Learning},
+  journal = {IEEE Access},
+  volume  = {8},
+  pages   = {165344--165364},
+  year    = {2020}
+}
+
+% Checked against the PDF.
+@article{larsen2021comparing,
+  author  = {Larsen, Thomas Nakken and Teigen, Halvor {\O}degaard and Laache, Torkel and Varagnolo, Damiano and Rasheed, Adil},
+  title   = {Comparing Deep Reinforcement Learning Algorithms' Ability to Safely Navigate Challenging Waters},
+  journal = {Frontiers in Robotics and AI},
+  volume  = {8},
+  pages   = {738113},
+  year    = {2021},
+  doi     = {10.3389/frobt.2021.738113}
+}
+
+% Checked against the PDF.
+@article{woo2020collision,
+  author  = {Woo, Joohyun and Kim, Nakwan},
+  title   = {Collision avoidance for an unmanned surface vehicle using deep reinforcement learning},
+  journal = {Ocean Engineering},
+  volume  = {199},
+  pages   = {107001},
+  year    = {2020},
+  doi     = {10.1016/j.oceaneng.2020.107001}
+}
+
+% Checked: title page.
+@mastersthesis{dalhaug2026safe,
+  author = {Dalhaug, Petter},
+  title  = {Safe reinforcement learning trained in a high-fidelity simulation environment, for intelligent ship guidance and control},
+  school = {Norwegian University of Science and Technology (NTNU)},
+  year   = {2026},
+  month  = jun
+}
+
+% ---------------------------------------------------------------------------
+% Marine modelling, navigation and regulations
+% ---------------------------------------------------------------------------
+
+@book{fossen2021handbook,
+  author    = {Fossen, Thor I.},
+  title     = {Handbook of Marine Craft Hydrodynamics and Motion Control},
+  edition   = {2nd},
+  publisher = {John Wiley \& Sons},
+  address   = {Chichester, UK},
+  year      = {2021}
+}
+
+% VERIFY all fields.
+@article{lenart1983collision,
+  author  = {Lenart, Andrzej S.},
+  title   = {Collision Threat Parameters for a New Radar Display and Plot Technique},
+  journal = {Journal of Navigation},
+  volume  = {36},
+  number  = {3},
+  pages   = {404--410},
+  year    = {1983}
+}
+
+@misc{imo1972colregs,
+  author       = {{International Maritime Organization}},
+  title        = {Convention on the International Regulations for Preventing Collisions at Sea ({COLREGs})},
+  year         = {1972},
+  howpublished = {IMO, London}
+}
+
+% ---------------------------------------------------------------------------
+% Software
+% ---------------------------------------------------------------------------
+
+@misc{mcsimpy,
+  author       = {{NTNU Marine Cybernetics}},
+  title        = {mcsimpy: Marine craft simulator in {Python}},
+  howpublished = {\url{https://github.com/NTNU-MCS/mcsimpy}},
+  note         = {Branch preprocessor-integration, commit 3348bf1},
+  year         = {2026}
+}
+
+@article{raffin2021sb3,
+  author  = {Raffin, Antonin and Hill, Ashley and Gleave, Adam and Kanervisto, Anssi and Ernestus, Maximilian and Dormann, Noah},
+  title   = {Stable-Baselines3: Reliable Reinforcement Learning Implementations},
+  journal = {Journal of Machine Learning Research},
+  volume  = {22},
+  number  = {268},
+  pages   = {1--8},
+  year    = {2021}
+}
+
+% VERIFY authors (et al.) and arXiv id against the PDF in the project folder.
+@misc{towers2024gymnasium,
+  author       = {Towers, Mark and Kwiatkowski, Ariel and Terry, Jordan and Balis, John U. and De Cola, Gianluca and Deleu, Tristan and Goul{\~a}o, Manuel and Kallinteris, Andreas and Krimmel, Markus and KG, Arjun and others},
+  title        = {Gymnasium: A Standardized Interface for Reinforcement Learning Environments},
+  year         = {2024},
+  howpublished = {arXiv:2407.17032}
+}

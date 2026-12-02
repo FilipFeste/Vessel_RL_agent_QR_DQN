@@ -1,0 +1,10 @@
+﻿{'train': 265, 'no_target': 484, 'epi_speed10': 212}
+seeds [0, 1, 2, 3, 4] checkpoints [50000, 100000, 150000, 200000, 250000, 300000, 350000]
+{'steps': 50000, 'epi_train': 13.043861467166785, 'ale_train': 40.85786163927484, 'epi_no_target': 14.610985861808171, 'ale_no_target': 9.82693936197166, 'epi_epi_speed10': 14.821285721087875, 'ale_epi_speed10': 49.54438174820401}
+{'steps': 100000, 'epi_train': 19.084981735144083, 'ale_train': 59.95992541117841, 'epi_no_target': 13.113166931167362, 'ale_no_target': 5.273908341198553, 'epi_epi_speed10': 40.897941892566685, 'ale_epi_speed10': 62.4290788614903}
+{'steps': 150000, 'epi_train': 21.928962084046162, 'ale_train': 60.68628985880033, 'epi_no_target': 10.983408949136656, 'ale_no_target': 2.09963550400726, 'epi_epi_speed10': 51.354737563782, 'ale_epi_speed10': 55.86679221512702}
+{'steps': 200000, 'epi_train': 25.929138778342605, 'ale_train': 55.9288644266816, 'epi_no_target': 8.997512557405724, 'ale_no_target': 2.1671715577320643, 'epi_epi_speed10': 70.55540687008532, 'ale_epi_speed10': 50.845534185301865}
+{'steps': 250000, 'epi_train': 32.640692997026925, 'ale_train': 53.537708966987346, 'epi_no_target': 7.860210823207276, 'ale_no_target': 1.6450299593174738, 'epi_epi_speed10': 90.19029178090419, 'ale_epi_speed10': 56.77502869171067}
+{'steps': 300000, 'epi_train': 30.967789256627402, 'ale_train': 46.10999951381427, 'epi_no_target': 7.556914945512346, 'ale_no_target': 1.7047271097868057, 'epi_epi_speed10': 78.12535355157645, 'ale_epi_speed10': 55.24114626779576}
+{'steps': 350000, 'epi_train': 30.472264917204612, 'ale_train': 41.662535687818185, 'epi_no_target': 6.987059950158695, 'ale_no_target': 1.5266980885018817, 'epi_epi_speed10': 71.06917101813647, 'ale_epi_speed10': 58.57522076984199}
+written C:\Users\Filip\Documents\Simuleringer knyttet til Prosjektoppgave\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_v5_long\epistemic_vs_training.md

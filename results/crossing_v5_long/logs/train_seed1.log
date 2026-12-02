@@ -1,0 +1,3 @@
+setup v5, collision penalty -200.0, C_PROX 1.0, reward scale 1.0, output C:\Users\Filip\Documents\Simuleringer knyttet til Prosjektoppgave\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_v5_long
+exploration fraction 0.1200 (epsilon reaches its final value after 45000 decisions)
+seed 1: 375000 steps in 153.9 min (41 steps/s); best eval 121.0

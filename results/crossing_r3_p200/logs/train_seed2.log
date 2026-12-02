@@ -1,0 +1,2 @@
+collision penalty -200.0, output C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_r3_p200
+seed 2: 300000 steps in 61.2 min (82 steps/s); best eval 52.7

@@ -1,0 +1,43 @@
+evaluating C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_r3_p200 with collision penalty -200.0
+candidate members: [0, 1, 2, 3, 4]
+  seed 0: mean quantile spread 2.642 -> ok
+  seed 1: mean quantile spread 3.316 -> ok
+  seed 2: mean quantile spread 5.498 -> ok
+  seed 3: mean quantile spread 2.957 -> ok
+  seed 4: mean quantile spread 2.035 -> ok
+ensemble members: [0, 1, 2, 3, 4]
+train        ensemble: collision=0.65 success=0.35 ret= -11.2 |e|=2.1 ale=0.571 epi=10.365 epiq=10.358 | baseline collision=0.60
+test_ale     ensemble: collision=0.75 success=0.25 ret= -55.0 |e|=2.4 ale=0.671 epi=9.940 epiq=9.930 | baseline collision=0.80
+no_target    ensemble: collision=0.00 success=1.00 ret= 200.6 |e|=1.6 ale=0.281 epi=12.704 epiq=12.703 | baseline collision=0.00
+epi_speed2   ensemble: collision=1.00 success=0.00 ret=-140.1 |e|=2.7 ale=0.771 epi=8.819 epiq=8.802 | baseline collision=1.00
+epi_speed3   ensemble: collision=1.00 success=0.00 ret=-131.1 |e|=2.3 ale=0.677 epi=9.129 epiq=9.118 | baseline collision=1.00
+epi_speed4   ensemble: collision=1.00 success=0.00 ret=-118.7 |e|=2.0 ale=0.661 epi=9.326 epiq=9.314 | baseline collision=0.95
+epi_speed5   ensemble: collision=1.00 success=0.00 ret=-115.1 |e|=1.9 ale=0.572 epi=9.464 epiq=9.459 | baseline collision=0.85
+epi_speed6   ensemble: collision=0.80 success=0.20 ret= -77.7 |e|=2.9 ale=0.636 epi=9.971 epiq=9.967 | baseline collision=0.65
+epi_speed8   ensemble: collision=1.00 success=0.00 ret=-122.3 |e|=2.5 ale=0.568 epi=9.234 epiq=9.232 | baseline collision=0.95
+epi_speed10  ensemble: collision=0.85 success=0.15 ret= -83.8 |e|=2.9 ale=0.657 epi=10.307 epiq=10.303 | baseline collision=0.80
+  cal state 0: t0=26s dist=279m  emp std=43.23  pred ale=0.729 epi=8.355  Q=59.3 emp mean=-81.3
+  cal state 1: t0=39s dist=191m  emp std=0.00  pred ale=0.823 epi=8.403  Q=56.1 emp mean=-133.8
+  cal state 2: t0=97s dist=310m  emp std=65.45  pred ale=0.679 epi=9.210  Q=60.1 emp mean=-71.3
+  cal state 3: t0=27s dist=261m  emp std=8.12  pred ale=0.707 epi=8.502  Q=57.4 emp mean=-133.7
+  cal state 4: t0=59s dist=198m  emp std=0.00  pred ale=0.845 epi=9.335  Q=58.6 emp mean=-148.5
+  cal state 5: t0=66s dist=345m  emp std=55.33  pred ale=0.557 epi=8.575  Q=60.0 emp mean=-79.2
+  cal state 6: t0=67s dist=401m  emp std=0.00  pred ale=0.421 epi=9.329  Q=62.0 emp mean=65.2
+  cal state 7: t0=41s dist=205m  emp std=0.45  pred ale=0.887 epi=8.808  Q=57.7 emp mean=-148.5
+  cal state 8: t0=57s dist=341m  emp std=61.67  pred ale=0.584 epi=9.136  Q=62.0 emp mean=-63.5
+  cal state 10: t0=22s dist=424m  emp std=30.84  pred ale=0.490 epi=8.817  Q=59.7 emp mean=-82.9
+  cal state 11: t0=65s dist=173m  emp std=0.00  pred ale=0.775 epi=10.700  Q=56.3 emp mean=-173.2
+  cal state 12: t0=56s dist=379m  emp std=32.65  pred ale=0.466 epi=10.223  Q=63.7 emp mean=-44.8
+  cal state 13: t0=17s dist=278m  emp std=43.21  pred ale=0.653 epi=8.306  Q=51.6 emp mean=-72.3
+  cal state 14: t0=55s dist=125m  emp std=0.00  pred ale=0.768 epi=11.229  Q=57.6 emp mean=-185.4
+  cal state 15: t0=29s dist=185m  emp std=3.65  pred ale=0.939 epi=8.597  Q=57.5 emp mean=-143.5
+  cal state 16: t0=120s dist=102m  emp std=0.00  pred ale=0.949 epi=8.292  Q=57.6 emp mean=51.1
+  cal state 17: t0=18s dist=265m  emp std=58.87  pred ale=0.651 epi=7.996  Q=58.4 emp mean=-90.2
+  cal state 18: t0=86s dist=288m  emp std=0.00  pred ale=0.462 epi=12.378  Q=66.0 emp mean=68.9
+  cal state 19: t0=99s dist=189m  emp std=0.00  pred ale=0.870 epi=9.269  Q=58.1 emp mean=-154.6
+  cal state 20: t0=77s dist=552m  emp std=46.53  pred ale=0.394 epi=9.516  Q=64.8 emp mean=-38.6
+  cal state 21: t0=34s dist=172m  emp std=0.00  pred ale=0.843 epi=7.878  Q=57.3 emp mean=-144.5
+  cal state 22: t0=78s dist=440m  emp std=55.80  pred ale=0.483 epi=9.246  Q=62.0 emp mean=-63.3
+  cal state 23: t0=27s dist=195m  emp std=7.31  pred ale=0.923 epi=7.816  Q=58.7 emp mean=-113.6
+  cal state 24: t0=29s dist=500m  emp std=51.01  pred ale=0.295 epi=9.581  Q=65.2 emp mean=-9.2
+done; see results/crossing/summary.md

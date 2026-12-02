@@ -1,0 +1,2 @@
+setup v3, collision penalty -200.0, C_PROX 1.0, reward scale 1.0, output C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_v3_quick
+seed 2: 40000 steps in 34.3 min (19 steps/s); best eval -5.3

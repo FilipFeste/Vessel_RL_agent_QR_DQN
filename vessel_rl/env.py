@@ -100,8 +100,12 @@ class GunnerusPathEnv(gym.Env):
         nominal_T = self.path.length / self.U0
         self.max_steps = int(1.5 * nominal_T / self.decision_dt)
         self.traj = [self.vessel.get_eta()[:2].copy()]
+        self._after_path_reset()  # hook for subclasses (e.g. placing a target ship)
         obs, info = self._observe()
         return obs, info
+
+    def _after_path_reset(self):
+        pass
 
     def step(self, action: int):
         a = float(self.ACTION_LEVELS[int(action)])

@@ -1,0 +1,2 @@
+collision penalty -200.0, reward scale 0.1, output C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_diag_scale01_p200
+seed 0: 300000 steps in 30.3 min (165 steps/s); best eval 68.0

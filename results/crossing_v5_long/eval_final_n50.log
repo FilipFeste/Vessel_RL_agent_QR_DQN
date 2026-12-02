@@ -1,0 +1,59 @@
+﻿evaluating C:\Users\Filip\Documents\Simuleringer knyttet til Prosjektoppgave\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_v5_long (setup v5) with collision penalty -200.0
+candidate members: [0, 1, 2, 3, 4]
+  seed 0: mean quantile spread 36.431 -> ok
+  seed 1: mean quantile spread 30.933 -> ok
+  seed 2: mean quantile spread 27.629 -> ok
+  seed 3: mean quantile spread 89.179 -> ok
+  seed 4: mean quantile spread 24.896 -> ok
+ensemble members: [0, 1, 2, 3, 4]
+train        ensemble: collision=0.08 success=0.90 ret=  82.9 |e|=13.3 ale=34.220 epi=39.019 epiq=30.391 | baseline collision=0.66
+test_ale     ensemble: collision=0.04 success=0.92 ret=  58.8 |e|=16.2 ale=39.527 epi=45.905 epiq=34.924 | baseline collision=0.84
+no_target    ensemble: collision=0.00 success=1.00 ret= 220.1 |e|=1.6 ale=1.562 epi=5.537 epiq=5.511 | baseline collision=0.00
+epi_speed2   ensemble: collision=0.00 success=1.00 ret=  39.1 |e|=17.9 ale=37.035 epi=41.629 epiq=30.988 | baseline collision=1.00
+epi_speed3   ensemble: collision=0.00 success=1.00 ret=  77.3 |e|=12.3 ale=37.987 epi=47.344 epiq=35.144 | baseline collision=1.00
+epi_speed4   ensemble: collision=0.00 success=1.00 ret= 102.3 |e|=10.1 ale=39.966 epi=53.532 epiq=39.811 | baseline collision=0.94
+epi_speed5   ensemble: collision=0.00 success=1.00 ret= 127.0 |e|=8.6 ale=43.118 epi=59.914 epiq=44.784 | baseline collision=0.96
+epi_speed6   ensemble: collision=0.00 success=1.00 ret= 137.4 |e|=9.0 ale=47.204 epi=66.898 epiq=50.202 | baseline collision=0.92
+epi_speed8   ensemble: collision=0.34 success=0.66 ret= -20.5 |e|=27.3 ale=59.838 epi=73.600 epiq=55.802 | baseline collision=0.92
+epi_speed10  ensemble: collision=0.30 success=0.70 ret= -56.4 |e|=42.8 ale=64.308 epi=77.859 epiq=58.515 | baseline collision=0.92
+  cal state 0: t0=30s dist=537m  emp std=66.26  pred ale=58.753 epi=36.584  Q=127.1 emp mean=1.4
+  cal state 1: t0=70s dist=317m  emp std=0.00  pred ale=53.183 epi=32.759  Q=103.4 emp mean=-111.8
+  cal state 2: t0=100s dist=205m  emp std=0.00  pred ale=28.929 epi=36.007  Q=162.1 emp mean=32.2
+  cal state 3: t0=40s dist=574m  emp std=93.48  pred ale=53.799 epi=42.292  Q=144.1 emp mean=48.2
+  cal state 4: t0=35s dist=521m  emp std=77.07  pred ale=48.169 epi=35.166  Q=146.3 emp mean=38.6
+  cal state 5: t0=50s dist=403m  emp std=44.81  pred ale=39.876 epi=26.273  Q=175.9 emp mean=64.8
+  cal state 6: t0=70s dist=329m  emp std=61.36  pred ale=43.520 epi=42.767  Q=170.0 emp mean=27.8
+  cal state 7: t0=30s dist=517m  emp std=76.16  pred ale=41.337 epi=28.470  Q=176.3 emp mean=70.3
+  cal state 8: t0=45s dist=426m  emp std=82.94  pred ale=49.342 epi=28.262  Q=126.5 emp mean=-8.4
+  cal state 9: t0=65s dist=326m  emp std=35.60  pred ale=43.009 epi=36.692  Q=170.6 emp mean=37.9
+  cal state 10: t0=70s dist=348m  emp std=0.00  pred ale=19.115 epi=16.934  Q=299.5 emp mean=120.9
+  cal state 11: t0=90s dist=245m  emp std=0.00  pred ale=26.019 epi=40.174  Q=185.5 emp mean=58.0
+  cal state 12: t0=85s dist=314m  emp std=0.00  pred ale=21.867 epi=25.257  Q=256.4 emp mean=117.2
+  cal state 13: t0=85s dist=310m  emp std=0.00  pred ale=11.919 epi=24.820  Q=304.0 emp mean=121.0
+  cal state 14: t0=65s dist=367m  emp std=0.00  pred ale=36.706 epi=20.890  Q=207.6 emp mean=14.7
+  cal state 15: t0=95s dist=154m  emp std=0.00  pred ale=53.409 epi=39.616  Q=45.2 emp mean=-20.2
+  cal state 16: t0=75s dist=292m  emp std=30.59  pred ale=43.911 epi=43.591  Q=148.5 emp mean=25.6
+  cal state 17: t0=70s dist=340m  emp std=39.68  pred ale=48.932 epi=26.909  Q=129.0 emp mean=3.8
+  cal state 18: t0=80s dist=295m  emp std=0.00  pred ale=34.607 epi=20.186  Q=171.7 emp mean=64.5
+  cal state 19: t0=60s dist=402m  emp std=62.34  pred ale=46.644 epi=25.538  Q=159.5 emp mean=18.3
+  cal state 20: t0=50s dist=401m  emp std=0.00  pred ale=53.140 epi=44.703  Q=135.2 emp mean=-213.2
+  cal state 21: t0=45s dist=487m  emp std=82.04  pred ale=47.638 epi=28.908  Q=148.0 emp mean=25.2
+  cal state 22: t0=85s dist=217m  emp std=0.00  pred ale=83.571 epi=89.261  Q=-38.6 emp mean=-73.8
+  cal state 23: t0=30s dist=514m  emp std=68.93  pred ale=42.286 epi=27.669  Q=171.8 emp mean=74.8
+  cal state 24: t0=30s dist=616m  emp std=63.02  pred ale=47.505 epi=33.981  Q=163.6 emp mean=44.5
+  cal state 25: t0=45s dist=389m  emp std=71.64  pred ale=54.352 epi=22.633  Q=117.7 emp mean=-26.4
+  cal state 26: t0=70s dist=310m  emp std=0.00  pred ale=23.622 epi=31.264  Q=208.6 emp mean=115.6
+  cal state 27: t0=90s dist=248m  emp std=20.26  pred ale=26.936 epi=45.054  Q=184.7 emp mean=51.9
+  cal state 28: t0=105s dist=266m  emp std=0.00  pred ale=51.390 epi=38.385  Q=119.1 emp mean=-68.2
+  cal state 29: t0=45s dist=422m  emp std=92.99  pred ale=49.894 epi=28.320  Q=118.7 emp mean=-7.2
+  cal state 30: t0=25s dist=494m  emp std=77.97  pred ale=48.021 epi=15.333  Q=129.6 emp mean=12.9
+  cal state 31: t0=60s dist=365m  emp std=40.23  pred ale=37.656 epi=37.551  Q=202.1 emp mean=83.0
+  cal state 32: t0=50s dist=437m  emp std=67.41  pred ale=48.700 epi=25.795  Q=139.6 emp mean=12.4
+  cal state 33: t0=75s dist=281m  emp std=0.00  pred ale=24.695 epi=47.698  Q=207.9 emp mean=94.6
+  cal state 34: t0=35s dist=569m  emp std=107.74  pred ale=52.759 epi=35.544  Q=149.0 emp mean=25.2
+  cal state 35: t0=70s dist=292m  emp std=0.00  pred ale=60.483 epi=35.740  Q=24.6 emp mean=-36.0
+  cal state 36: t0=50s dist=501m  emp std=86.50  pred ale=49.331 epi=30.629  Q=148.1 emp mean=26.7
+  cal state 37: t0=55s dist=356m  emp std=73.56  pred ale=35.934 epi=32.446  Q=179.1 emp mean=68.8
+  cal state 38: t0=95s dist=242m  emp std=0.00  pred ale=18.584 epi=37.899  Q=222.6 emp mean=87.2
+  cal state 39: t0=80s dist=278m  emp std=0.00  pred ale=25.153 epi=37.185  Q=197.6 emp mean=78.9
+done; see results/crossing/summary.md

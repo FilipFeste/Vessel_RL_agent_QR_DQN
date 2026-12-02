@@ -6,27 +6,38 @@ with a distributional RL agent (QR-DQN, `sb3-contrib`) and an ensemble-based sep
 aleatoric and epistemic uncertainty (Clements et al. 2019). A classical LOS + PID baseline
 runs in the same environment.
 
-Read in this order: `CLAUDE.md` (decisions and plan), `docs/design.md` (environment, agent,
-experiment), `docs/mcsimpy_findings.md` (simulator checks), `RESULTS.md` (results and discussion),
-`results/summary.md` (auto-generated tables).
+Two experiments:
+1. **Pilot (frozen, tag `pilot-current`)**: hidden ocean current as uncertainty source. Negative result,
+   explained by observability. `docs/design.md`, `RESULTS.md`, archive in `Resultater_pilot/`.
+2. **Crossing vessel**: one target ship with hidden intention (aleatoric) and out-of-range target speed
+   (epistemic), modelled on Hoel et al.'s EQN scenario. `docs/design_crossing.md`, `RESULTS_crossing.md`,
+   outputs in `results/crossing/`.
+
+Read in this order: `CLAUDE.md` (decisions and plan), `docs/design*.md`, `docs/mcsimpy_findings.md`
+(simulator checks), `RESULTS*.md` (results and discussion), `results/**/summary.md` (auto-generated tables).
 
 ## Layout
 
 ```
 vessel_rl/
-  path.py         random gentle paths, projection, cross-track and heading errors
-  current.py      mean current + Ornstein-Uhlenbeck fluctuations (sigma)
-  scenarios.py    training distribution and the 2x2 test matrix (explicit, seeded)
-  env.py          gymnasium.Env around mcsimpy (Discrete(7) yaw moment, 1 s decisions)
-  baseline.py     LOS guidance + PID heading controller
-  uncertainty.py  QR-DQN ensemble: greedy action, aleatoric and epistemic std
+  path.py               random gentle paths, projection, cross-track and heading errors
+  current.py            mean current + Ornstein-Uhlenbeck fluctuations (pilot)
+  scenarios.py          pilot: training distribution and the 2x2 current test matrix
+  env.py                gymnasium.Env around mcsimpy (Discrete(7) yaw moment, 1 s decisions)
+  target.py             kinematic target ship with hidden intention (crossing experiment)
+  scenarios_crossing.py crossing experiment: training distribution and the test sets
+  env_crossing.py       env.py + target ship, 4 extra observations, collision/proximity penalty
+  baseline.py           LOS guidance + PID heading controller (path following only)
+  uncertainty.py        QR-DQN ensemble: Clements aleatoric/epistemic std, value-scale check
 scripts/
-  explore_gunnerus.py, diagnose_current_term.py   phase 1: model characterisation
-  check_env.py, tune_baseline.py, debug_episode.py phases 3-4: env check and baseline
-  train.py, train_all.py                           phase 5: QR-DQN, K seeds in parallel
-  evaluate.py                                      phases 6-7: test matrix, sweeps, figures
-results/
-  models/qrdqn_seed{k}.zip, test_matrix.csv, sigma_sweep.csv, summary.md, figures/
+  explore_gunnerus.py, diagnose_current_term.py    model characterisation
+  check_env.py, tune_baseline.py, debug_episode.py pilot env check and baseline
+  train.py, evaluate.py                            pilot training and 2x2 evaluation
+  check_crossing_env.py                            crossing env check and geometry sanity
+  train_crossing.py, train_all.py                  crossing training (best checkpoint), K seeds in parallel
+  evaluate_crossing.py                             the four crossing tests, figures, summary.md
+results/crossing/
+  logs/seed{k}/{best_model.zip, evaluations.npz}, models/, performance.csv, calibration.csv, summary.md, figures/
 ```
 
 ## Setup (Windows, PowerShell)
@@ -37,7 +48,16 @@ python -m venv .venv
 ```
 PyTorch CPU wheels are enough (`--index-url https://download.pytorch.org/whl/cpu`).
 
-## Reproduce
+## Reproduce: crossing experiment
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_crossing_env.py
+.\.venv\Scripts\python.exe scripts\train_all.py --script train_crossing.py --seeds 0 1 2 --steps 200000
+.\.venv\Scripts\python.exe scripts\train_all.py --script train_crossing.py --seeds 3 4 --steps 200000
+.\.venv\Scripts\python.exe scripts\evaluate_crossing.py
+```
+
+## Reproduce: pilot
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\explore_gunnerus.py       # model checks (optional)

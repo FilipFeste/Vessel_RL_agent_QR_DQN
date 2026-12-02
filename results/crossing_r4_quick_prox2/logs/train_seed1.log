@@ -1,0 +1,2 @@
+collision penalty -200.0, C_PROX 2.0, reward scale 1.0, output C:\Users\Filip\Documents\Masterprosjekt_egen\RL_agent_QR_DQN\results\crossing_r4_quick_prox2
+seed 1: 100000 steps in 9.3 min (179 steps/s); best eval -98.3

@@ -1,5 +1,24 @@
 ﻿.venv/
 __pycache__/
 *.pyc
-results*/logs/
 
+# Training logs (checkpoints, monitor files, best models) are large. Only the files needed to
+# re-run the evaluations and figures of the final runs without training are kept:
+# best models and evaluation curves of crossing_v5 (main), crossing_v5_B (replication) and
+# crossing_v5_long (375k), plus the short training logs of every run.
+results*/**/logs/**
+!results*/**/logs/**/
+!results*/**/logs/train_seed*.log
+!results/crossing_v5/logs/seed*/best_model.zip
+!results/crossing_v5/logs/seed*/evaluations.npz
+!results/crossing_v5_B/logs/seed*/best_model.zip
+!results/crossing_v5_B/logs/seed*/evaluations.npz
+!results/crossing_v5_long/logs/seed*/best_model.zip
+!results/crossing_v5_long/logs/seed*/evaluations.npz
+
+# Final models: only the 375k run is evaluated with its final models (USE_FINAL=1).
+results*/*/models/
+!results/crossing_v5_long/models/
+
+# Large animation; regenerate with scripts/presentation_uncertainty_figs.py (ROTATE=1).
+results*/**/*.gif

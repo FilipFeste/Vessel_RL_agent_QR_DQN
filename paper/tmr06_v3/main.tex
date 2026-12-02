@@ -1,0 +1,619 @@
+\documentclass[conference]{IEEEtran}
+% Same template as the style example (IEEE conference, two columns, US letter).
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+
+% ---------------------------------------------------------------------------
+% Working macro. Remove before submission.
+%   \todo{...} : text that still has to be written or checked (red)
+% ---------------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Includes a figure if the file exists, otherwise draws a placeholder box.
+\newcommand{\figorbox}[2]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}%
+  {\fbox{\parbox[c][3cm][c]{0.9#1}{\centering\small Missing figure:\\\texttt{#2}}}}}
+
+\begin{document}
+
+\title{Separating Aleatoric and Epistemic Uncertainty\\
+in Deep Reinforcement Learning for Ship Collision Avoidance}
+
+\author{\IEEEauthorblockN{Filip Hatlen F{\ae}ste}
+\IEEEauthorblockA{Department of Marine Technology, Norwegian University of Science and Technology (NTNU),\\
+NO-7491 Trondheim, Norway.\\
+\todo{e-mail}}
+\thanks{This paper is written as the deep-dive report in the course TMR06 at NTNU, autumn 2026. \todo{supervisor / acknowledgements if relevant}}
+}
+
+\maketitle
+
+% ===========================================================================
+\begin{abstract}
+Deep reinforcement learning (DRL) agents give an output for every input, but they do not by themselves
+tell when that output is uncertain. Uncertainty can be divided into \emph{aleatoric} uncertainty,
+caused by randomness in the environment, and \emph{epistemic} uncertainty, caused by limited training
+data. This paper presents how the two types can be estimated separately in DRL. It follows the
+framework of Clements et al., where distributional RL represents the spread of the return and samples
+from an approximate posterior over network parameters represent the lack of knowledge, and the related
+Ensemble Quantile Networks method of Hoel et al. In addition, a simplified version of the method is
+trained and tested in a simulation study of a ship crossing encounter. An ensemble of five
+quantile-regression DQN agents controls the 3DOF manoeuvring model of R/V Gunnerus, while the other
+vessel has a hidden intention to keep or change its course or speed. The aleatoric estimate is high
+while the intention can still change the outcome and drops after the ships have passed. The epistemic
+estimate increases with the speed of the other vessel and is highest outside the training range,
+while the aleatoric estimate stays nearly constant. A second ensemble with five new seeds, tested
+against criteria written down in advance, repeated these patterns but not the collision rate (24\,\%
+instead of 4\,\%), and longer training made the separation less clear. The results agree with the
+theory, but also show its limits: the separation depends on what the agent observes, an ensemble of
+independently seeded networks gives a high epistemic baseline that depends on which members and
+checkpoints are used, and the size of a rare, large penalty hardly enters the quantile estimates.
+\end{abstract}
+
+\begin{IEEEkeywords}
+deep reinforcement learning, uncertainty estimation, distributional reinforcement learning,
+collision avoidance, autonomous surface vessels
+\end{IEEEkeywords}
+
+% ===========================================================================
+\section{Introduction}
+
+Autonomous surface vessels must make safe decisions in traffic. Deep reinforcement learning (DRL) has
+been used for both path following and collision avoidance of surface vessels
+\cite{meyer2020taming,meyer2020colreg,woo2020collision}. Most of this work uses proximal policy
+optimization (PPO) \cite{schulman2017ppo}, and Larsen et al. \cite{larsen2021comparing} found that PPO
+outperformed several off-policy algorithms in the same environment. This study nevertheless uses an
+off-policy method, quantile-regression DQN (QR-DQN) \cite{dabney2018distributional}, because its
+quantiles give an estimate of the aleatoric uncertainty directly. Recent NTNU work has built training
+environments for DRL agents on top of high-fidelity vessel simulators \cite{dalhaug2026safe}.
+
+A neural network gives an output for every input, also for situations it has never seen, and it does
+not by itself report how much that output can be trusted. For a safety-critical system this is a
+problem. An agent that can tell that a situation is risky, or that it has not seen the situation
+before, could slow down, hand over control or ask for help.
+
+Uncertainty is commonly divided into two types \cite{hullermeier2021aleatoric}. \emph{Aleatoric}
+uncertainty comes from randomness in the environment and cannot be reduced with more data.
+\emph{Epistemic} uncertainty comes from lack of knowledge and can in principle be reduced with more
+data. Uncertainty-aware DRL methods differ in which of the two they estimate. Of the fourteen works in
+the summary table of the review by Lockwood and Si \cite{lockwood2022review}, ten consider only
+epistemic uncertainty, one only aleatoric uncertainty, and three both. One of the three is the framework of Clements et
+al. \cite{clements2020estimating}, which combines distributional RL with approximate Bayesian inference
+and gives estimators of both types that add up to the total uncertainty. Hoel et al.
+\cite{hoel2023ensemble} used a closely related decomposition in the Ensemble Quantile Networks (EQN)
+method, and showed for autonomous driving in occluded intersections that an agent can use both
+estimates to avoid unsafe decisions.
+
+This paper studies how aleatoric and epistemic uncertainty can be separated in DRL, and whether the
+separation works for a ship guidance problem. To the author's knowledge, such a decomposition has not
+been applied to ship collision avoidance before. \todo{check this claim against the literature review
+of the project thesis} The main contributions are:
+\begin{itemize}
+  \item An explanation of how distributional RL and an ensemble of networks separate the two types of
+        uncertainty, based on \cite{clements2020estimating,hoel2023ensemble,hullermeier2021aleatoric}.
+  \item A simulation study in which a simplified version of the method is trained and tested on a
+        crossing encounter with the R/V Gunnerus model in the NTNU simulator mcsimpy \cite{mcsimpy},
+        with one controlled test for each type of uncertainty, a replication with new seeds against
+        criteria written down in advance, and a follow-up with longer training.
+\end{itemize}
+
+The paper is organized as follows. Section~\ref{sec:background} gives the background on distributional
+RL and the two types of uncertainty. Section~\ref{sec:method} presents the methods of Clements et al.\
+and Hoel et al., and the simplified version used here. Section~\ref{sec:study} describes the simulation
+study. Results and discussion are given in Section~\ref{sec:results}, and Section~\ref{sec:conclusion}
+concludes the paper.
+
+% ===========================================================================
+\section{Background}\label{sec:background}
+
+\subsection{Reinforcement learning and DQN}
+In RL, an agent observes a state $s_t$, takes an action $a_t$ and receives a reward $r_t$. The goal is
+to maximize the \emph{return}, the discounted sum of future rewards
+\begin{equation}
+  G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k}, \qquad 0 < \gamma < 1.
+\end{equation}
+The action-value function $Q(s,a) = \mathbb{E}[G_t \mid s_t = s, a_t = a]$ is the expected return.
+DQN \cite{mnih2015human} learns $Q$ with a neural network and acts greedily on it. The training data is
+generated by the agent itself and stored in a replay buffer, from which random mini-batches are drawn.
+
+\subsection{Distributional RL with quantile regression}
+An expected value hides the spread of the outcomes. Distributional RL instead learns the distribution of
+the return, $Z(s,a)$. QR-DQN \cite{dabney2018distributional} represents this distribution with $N$
+quantiles: for each action the network outputs values $\theta_i(s,a)$ at the fixed levels
+$\hat\tau_i = (2i-1)/(2N)$, $i = 1,\dots,N$. With a target network $\theta'$, the target values are
+\begin{equation}
+  \mathcal{T}\theta_j = r + \gamma\,(1-d)\,\theta'_j(s', a^*), \quad
+  a^* = \arg\max_{a'} \frac{1}{N}\sum_{j}\theta'_j(s',a'),
+\end{equation}
+where $d = 1$ if the episode terminates in $s'$ and $d = 0$ otherwise. When an episode is only
+truncated, for example by a time limit, the target is still bootstrapped from $s'$
+\cite{pardo2018time}. The network is trained with the quantile Huber loss
+\begin{equation}\label{eq:qloss}
+  \rho_{\hat\tau_i}(u) = \left|\hat\tau_i - \mathbb{1}\{u<0\}\right| \frac{L_\kappa(u)}{\kappa},
+  \qquad u = \mathcal{T}\theta_j - \theta_i ,
+\end{equation}
+summed over $i$ and averaged over $j$, where $L_\kappa$ is the Huber loss with $\kappa = 1$. The
+asymmetric weight makes each output settle at its quantile \cite{koenker1978regression}: an estimate
+that is too low is pushed up with weight $\hat\tau_i$, and one that is too high is pushed down with
+weight $1-\hat\tau_i$. For $|u| > \kappa$ the Huber loss is linear, so the gradient depends only on the
+sign of $u$, not on its size. The Q-value is the mean of the quantiles.
+
+\subsection{Aleatoric and epistemic uncertainty}\label{sec:decomp}
+
+\emph{Definitions.} Hüllermeier and Waegeman \cite{hullermeier2021aleatoric} define aleatoric
+uncertainty as the part that is due to the random relation between input and outcome, and epistemic
+uncertainty as the part that is due to lack of knowledge about the best model. In RL the input is the
+state--action pair and the outcome is the return. Aleatoric uncertainty is then the spread of the
+return that remains even with a perfect value function, for example because another vessel may or may
+not turn. Epistemic uncertainty is the uncertainty about the value function itself, which is large in
+situations with little or no training data.
+
+\emph{Two sources of spread.} In a Bayesian view, the network parameters $\theta$ are uncertain, and
+the training data $\mathcal{D}$ gives a posterior distribution $P(\theta\mid\mathcal{D})$. Clements et
+al.\ \cite{clements2020estimating} show that minimizing the quantile regression loss is equivalent to
+maximizing an asymmetric Laplace likelihood, so that a posterior over the parameters of a quantile
+network can be defined. In practice the posterior
+is represented by a few networks, the \emph{ensemble members}. Let $\theta_{k,i}(s,a)$ be quantile $i$
+from member $k = 1,\dots,K$. For a given state and action, the outputs form a $K \times N$ table, and
+the spread in this table has two directions:
+\begin{itemize}
+  \item \emph{Along the quantiles} of one member: how much the return varies according to that member.
+        This reflects randomness in the environment.
+  \item \emph{Across the members} for one quantile: how much the members disagree. This reflects lack of
+        knowledge.
+\end{itemize}
+
+\emph{Decomposition.} Following \cite{clements2020estimating}, the ensemble-mean quantiles are
+$\bar\theta_i = \frac{1}{K}\sum_k \theta_{k,i}$, and
+\begin{align}
+  \sigma^2_{\mathrm{ale}}(s,a) &= \mathrm{Var}_i\!\left(\bar\theta_i\right), \label{eq:ale}\\
+  \sigma^2_{\mathrm{epi}}(s,a) &= \frac{1}{N}\sum_{i=1}^{N}\mathrm{Var}_k\!\left(\theta_{k,i}\right). \label{eq:epi}
+\end{align}
+The aleatoric term is the spread of the mean return distribution. The epistemic term is the
+disagreement between members, averaged over the quantiles. The two terms add up to the total variance of
+all $K \cdot N$ quantile values \cite[Prop.~2.2]{clements2020estimating}:
+\begin{equation}\label{eq:total}
+  \mathrm{Var}_{k,i}\!\left(\theta_{k,i}\right) = \sigma^2_{\mathrm{ale}} + \sigma^2_{\mathrm{epi}} .
+\end{equation}
+This is the law of total variance, with the quantile index as the conditioning variable. It also gives
+two sanity checks. Without data the members only reflect the prior and disagree, so all uncertainty is
+epistemic. With unlimited data the members agree, $\sigma^2_{\mathrm{epi}} \to 0$, and all remaining
+uncertainty is aleatoric.
+
+Fig.~\ref{fig:decomp} illustrates the two cases. In (a) the members agree on a wide distribution with a
+low tail, for example a possible collision. In (b) each member predicts a narrow distribution, but at
+different levels.
+
+\begin{figure}[t]
+\centering
+\figorbox{\columnwidth}{figures/decomposition_illustration.png}
+\caption{Illustration of \eqref{eq:ale}--\eqref{eq:epi} with $K = 3$ members and $N = 32$ quantiles.
+(a) The members agree on a wide return distribution: high $\sigma_{\mathrm{ale}}$, low
+$\sigma_{\mathrm{epi}}$. (b) Each member predicts a narrow distribution at a different level: low
+$\sigma_{\mathrm{ale}}$, high $\sigma_{\mathrm{epi}}$. Constructed example, not simulation data.}
+\label{fig:decomp}
+\end{figure}
+
+\emph{Why average before computing the aleatoric term.} An intuitive measure of aleatoric uncertainty is
+the spread of the quantiles of a single network. Out of distribution, however, the quantiles of a single
+network are themselves uncertain, and their spread then also contains epistemic uncertainty. Clements et
+al.\ show that this measure overestimates the aleatoric uncertainty when the posterior is not
+concentrated \cite[Prop.~2.1]{clements2020estimating}. Averaging over the members first removes the
+disagreement between them from the aleatoric term and leaves it in the epistemic term.
+
+\emph{Why the two terms behave differently.} Where there is much training data, quantile regression
+approaches the return distribution of the policy being evaluated, as it appears through the
+observation. With function approximation and bootstrapped targets this is not guaranteed. The
+aleatoric term then approaches the spread of that distribution and does not shrink with more data. The
+epistemic term should shrink, since all members learn from the same environment. They are not fitted to
+identical targets, however: each member bootstraps from its own target network and its own greedy
+policy, on the data it has collected itself. Members that have learned different, nearly equally good
+manoeuvres can therefore disagree also on frequent states. Where there is no data, nothing forces the
+members to agree, and they extrapolate differently.
+
+\emph{What the agent observes matters.} The split between the two types is not absolute. It depends on
+the input to the model \cite[Sec.~2.3]{hullermeier2021aleatoric}: two outcomes that cannot be told
+apart from the input appear as aleatoric uncertainty, but may become predictable if more features are
+added. For an RL agent this means that the estimates are functions of the observation. If a hidden
+variable changes how random the outcome is, but leaves no trace in the observation, the network can only
+learn the spread averaged over all values of that variable. The aleatoric estimate can therefore only
+vary between situations that the agent can distinguish from its observation.
+
+% ===========================================================================
+\section{Uncertainty-aware agents}\label{sec:method}
+
+\subsection{Uncertainty-aware DQN}\label{sec:uadqn}
+Clements et al.\ \cite{clements2020estimating} build the framework above into an uncertainty-aware DQN
+(UA-DQN). A QR-DQN value network selects actions. Two auxiliary quantile networks, $\theta_A$ and
+$\theta_B$, are trained on the QR-DQN targets and approximately sampled from the posterior with
+randomized maximum a posteriori (MAP) sampling \cite{pearce2020uncertainty}. In this method each
+network is regularized towards its own random anchor point, so that the networks differ in a way that
+mimics posterior samples. With only two samples, the expectations in
+\eqref{eq:ale}--\eqref{eq:epi} are replaced by the unbiased estimators
+\begin{align}
+  \tilde\sigma^2_{\mathrm{epi}} &= \tfrac{1}{2}\,\mathbb{E}_i\!\left[\left(\theta_{A,i} - \theta_{B,i}\right)^2\right], \\
+  \tilde\sigma^2_{\mathrm{ale}} &= \mathrm{Cov}_i\!\left(\theta_{A,i}, \theta_{B,i}\right).
+\end{align}
+The estimates are used in action selection. The aleatoric estimate is subtracted from the mean, which
+makes the agent avoid risky actions, and the epistemic estimate drives exploration through Thompson
+sampling. In a grid world where wind can push the agent off a cliff, but only on the tiles along the
+edge, the risk-averse agent learns the safe route.
+
+\subsection{Ensemble Quantile Networks}\label{sec:eqn}
+EQN \cite{hoel2023ensemble} combines implicit quantile networks (IQN) \cite{dabney2018implicit}, which
+learn the quantile function for any level $\tau \in (0,1)$, with an ensemble of $K$ members. Each member
+has a trainable network $f$ and a fixed, randomly initialized prior network $p$, scaled by $\beta$
+\cite{osband2018randomized}:
+\begin{equation}
+  Z_{k,\tau}(s,a) = f_\tau(s,a;\theta_k) + \beta\, p_\tau(s,a;\hat\theta_k).
+\end{equation}
+Where there is data, $f$ learns to correct for $p$ and the members agree. Where there is no data, the
+different priors remain and force the members to disagree. Each member is also trained on its own
+bootstrapped replay buffer. The aleatoric estimate is the same as \eqref{eq:ale}, while the epistemic
+estimate is the variance of the members' Q-values, $\mathrm{Var}_k(\mu_k)$ with
+$\mu_k = \frac{1}{N}\sum_i \theta_{k,i}$. Writing $\theta_{k,i} = \mu_k + (\theta_{k,i} - \mu_k)$ splits
+\eqref{eq:epi} exactly into this term and a disagreement about the shape of the distribution,
+\begin{equation}\label{eq:episplit}
+  \sigma^2_{\mathrm{epi}} = \mathrm{Var}_k(\mu_k)
+  + \frac{1}{N}\sum_{i=1}^{N}\mathrm{Var}_k\!\left(\theta_{k,i} - \mu_k\right),
+\end{equation}
+since the deviations from $\mu_k$ sum to zero for each member. The EQN measure is therefore never
+larger than \eqref{eq:epi}. After training, the agent is considered confident if both estimates are
+below chosen thresholds, and otherwise a safe backup policy takes over.
+
+The experiments in \cite{hoel2023ensemble} separate the two types by design. The aleatoric source is
+hidden (occluded vehicles and the unknown intentions of other drivers), but the amount of risk depends
+on the observed position of the ego vehicle. The epistemic test increases the maximum speed of the
+other vehicles from 15~m/s, the upper end of the training range, to 25~m/s. The speeds are part of the
+observation, and the ego vehicle starts in the non-occluded region close to the intersection, so that
+aleatoric uncertainty is kept low.
+
+\subsection{Simplified version used in this study}\label{sec:ours}
+The study in Section~\ref{sec:study} uses a simplified version of these methods, summarized in
+Table~\ref{tab:methods}. The members are standard QR-DQN agents from Stable-Baselines3
+\cite{raffin2021sb3}, and the posterior is represented by $K = 5$ agents that differ only in random seed,
+that is, in initial weights, exploration and the data they collect. There is no anchoring, no prior
+network and no bootstrapping. The estimates are computed with \eqref{eq:ale}--\eqref{eq:epi} over the
+five members, and the EQN epistemic measure is reported as well. The ensemble acts greedily on the mean
+Q-value of the members, and the estimates are only logged, not used in action selection.
+
+These choices keep the implementation simple, since standard QR-DQN can be used unchanged. The cost is
+that seeded members are trained on similar data and can share the same bias. They may then agree also
+where they are wrong, so that epistemic uncertainty is underestimated \cite{osband2018randomized}.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of the methods.}
+\label{tab:methods}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{0.17\columnwidth}>{\raggedright}p{0.24\columnwidth}>{\raggedright}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.23\columnwidth}@{}}
+\toprule
+ & UA-DQN \cite{clements2020estimating} & EQN \cite{hoel2023ensemble} & This study \\
+\midrule
+Return distribution & QR-DQN & IQN & QR-DQN \\
+Posterior samples & 2 networks, randomized MAP sampling & $K$ members, random priors and bootstrap & $K = 5$ members, random seeds only \\
+$\sigma_{\mathrm{ale}}$ & \eqref{eq:ale} & \eqref{eq:ale} & \eqref{eq:ale} \\
+$\sigma_{\mathrm{epi}}$ & \eqref{eq:epi} & Variance of Q-values & Both \\
+Use of estimates & Risk penalty and exploration & Confidence criterion with backup policy & Analysis only \\
+Test case & Grid world, MinAtar & Occluded intersection & Ship crossing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Simulation study}\label{sec:study}
+
+\subsection{Vessel model and autopilot}
+Own ship is the 3DOF (surge, sway, yaw) manoeuvring model of R/V Gunnerus in mcsimpy \cite{mcsimpy},
+used unmodified. The model is on the form \cite{fossen2021handbook}
+$\dot{\boldsymbol\eta} = \mathbf{R}(\psi)\boldsymbol\nu$ and
+$\mathbf{M}\dot{\boldsymbol\nu} + \mathbf{C}(\boldsymbol\nu)\boldsymbol\nu
++ \mathbf{D}(\boldsymbol\nu)\boldsymbol\nu = \boldsymbol\tau$, with
+$\boldsymbol\eta = [N, E, \psi]^\top$ and $\boldsymbol\nu = [u, v, r]^\top$. A fixed surge force gives a
+speed of about 5.15~m/s, and the yaw moment is limited to $1.5\cdot10^{6}$~Nm. There is no current and
+there are no wave loads. Own ship follows a straight path of 1200~m with random direction, steered by
+line-of-sight (LOS) guidance with look-ahead distance 60~m and a PD heading controller
+\cite{fossen2021handbook}. \todo{one sentence on why the 6DOF model was not used}
+
+\subsection{Crossing encounter with hidden intention}
+The other vessel, the \emph{target}, is a kinematic point that crosses the path from starboard at
+$90^\circ$, with a speed between 2 and 5~m/s. Its start position is chosen so that both ships reach the
+crossing point at about the same time, with a random timing offset of $\pm 15$~s. The target has a hidden
+intention, drawn at the start of the episode and never observed: with probability 0.5 it keeps course
+and speed, with probability 0.35 it changes course by $\pm(30$--$60)^\circ$, and with probability 0.15
+it changes speed by a factor 0.5 or 1.5, at a random time before the crossing. This is the aleatoric
+source. In line with Section~\ref{sec:decomp}, the intention is hidden, but the amount of risk is
+visible in the observation through the geometry of the encounter.
+
+\subsection{Observation, actions and reward}
+The observation has 17 elements: own velocities, path errors, the target's relative position and
+velocity, the current heading offset, and the distance and time to the closest point of approach,
+$d_{\mathrm{CPA}}$ and $t_{\mathrm{CPA}}$ \cite{lenart1983collision}. Both are computed under the
+assumption that the two ships keep their course and speed:
+\begin{equation}
+  t_{\mathrm{CPA}} = -\frac{\Delta\mathbf{p}\cdot\Delta\mathbf{v}}{\|\Delta\mathbf{v}\|^2}, \qquad
+  d_{\mathrm{CPA}} = \|\Delta\mathbf{p} + \Delta\mathbf{v}\, t_{\mathrm{CPA}}\|,
+\end{equation}
+where $\Delta\mathbf{p}$ and $\Delta\mathbf{v}$ are the relative position and velocity. They put the
+collision risk into two numbers, while the intention stays hidden.
+
+Every 5~s the agent changes the heading offset by $\{-30, -15, 0, +15, +30\}^\circ$, limited to
+$\pm60^\circ$, and the autopilot holds the new course. The agent thus acts as the navigator who gives
+course orders, as in the semi-Markov formulation of Woo and Kim \cite{woo2020collision,sutton1999mdps}.
+Held course orders were necessary for exploration: a single random action becomes a lasting course
+change, while a random yaw moment is undone in the next step.
+
+The reward rewards speed along the path and a small cross-track error, following
+\cite{meyer2020taming}. It also contains a small penalty on changes in the yaw moment, a dense penalty
+when the distance $d$ to the target is below 216~m, and $-200$ for a collision ($d < 72$~m, two ship
+lengths). A collision and leaving a $\pm200$~m corridor end the episode. Reaching the end of the path is
+treated as truncation, since the agent does not observe the remaining path length \cite{pardo2018time}.
+
+\subsection{Training and tests}
+Each of the five agents has two hidden layers of 64 units and $N = 32$ quantiles, and is trained for
+150\,000 decisions in Gymnasium \cite{towers2024gymnasium} with $\gamma = 0.99$ per decision, learning
+rate $5\cdot10^{-4}$, a replay buffer of $10^5$ transitions, mini-batches of 64, a target network update
+every 1000 decisions and $\epsilon$-greedy exploration from 1 to 0.05 over the first 45\,000 decisions.
+Every 10\,000 decisions the agent is evaluated on 10 episodes, and the best checkpoint is kept; for the
+five members these lie between 130\,000 and 150\,000 decisions. In training, the target is present in
+80\,\% of the episodes. The five members are trained in parallel in about 66 minutes on a four-core laptop.
+The expectations below were written down before the tests were run.
+\begin{enumerate}
+  \item \emph{Aleatoric uncertainty along the encounter.} The estimates are logged at each decision and
+        binned by time relative to the closest approach. Expected: high $\sigma_{\mathrm{ale}}$ before
+        the crossing, low after it and without a target.
+  \item \emph{Epistemic uncertainty and target speed.} The intention is fixed to ``no manoeuvre'', and
+        the target speed is set to 2--10~m/s, where 2--5~m/s is the training range. Expected:
+        $\sigma_{\mathrm{epi}}$ increases above 5~m/s, while $\sigma_{\mathrm{ale}}$ does not.
+        In addition, $\sigma_{\mathrm{epi}}$ is computed with all members taken from the checkpoints at
+        50\,000, 100\,000 and 150\,000 decisions. Expected: it falls with training where there is data.
+  \item \emph{Calibration.} From 40 states, 25 rollouts with a new hidden intention are run, and the
+        spread of the returns is compared with $\sigma_{\mathrm{ale}}$.
+  \item \emph{Performance.} Collision and success rates on test scenarios not used in training, and the
+        uncertainty in episodes with and without a collision. LOS guidance without avoidance measures
+        how difficult the encounters are. A simple rule, which turns $30^\circ$ to starboard per decision while
+        $0 < t_{\mathrm{CPA}} < 80$~s and $d_{\mathrm{CPA}} < 108$~m, shows what plain avoidance achieves.
+\end{enumerate}
+Each test set has 50 episodes with fixed seeds, and all policies are run on the same scenarios.
+Two follow-up studies are described in Section~\ref{sec:robust}: a second ensemble with new seeds, and
+longer training.
+
+% ===========================================================================
+\section{Results and discussion}\label{sec:results}
+
+\subsection{Preliminary study: noise the agent cannot observe}
+In a preliminary study the same type of ensemble followed a path in an ocean current, with current
+fluctuations as the aleatoric source and a held-out current direction as the epistemic test. Neither
+estimate responded: the aleatoric estimate was unchanged between noise levels (0.201 vs.\ 0.200), and
+the epistemic estimate was slightly lower on the held-out side (0.68 vs.\ 0.72), although the tracking
+error almost doubled. Neither the noise level nor the current direction was visible in the observation,
+so the network could only learn a spread averaged over them (Section~\ref{sec:decomp}). This motivated
+the crossing encounter, where the amount of risk is visible to the agent.
+
+\subsection{Performance}
+Table~\ref{tab:perf} shows that the encounters are dangerous: LOS guidance without avoidance collides in
+84\,\% of the episodes with hidden intention. The ensemble collides in 4\,\%, as often as the simple
+avoidance rule, but it deviates much less from the path (17 vs.\ 67~m) and has a much higher return
+($+42$ vs.\ $-130$). The gain of the learned policy is thus a smaller avoidance manoeuvre, not fewer
+collisions. The ensemble has no collisions in the 200 episodes with fixed intention and target speeds
+inside the training range (Section~\ref{sec:epi}). Without a target, it follows the path as well as the
+LOS controller (mean cross-track error 2.8 vs.\ 2.9~m). Over all test sets, the largest value of both
+estimates in an episode was higher in the 15 episodes with a collision than in the others
+($\sigma_{\mathrm{ale}}$ 90 vs.\ 73, $\sigma_{\mathrm{epi}}$ 82 vs.\ 61). The replication in
+Section~\ref{sec:robust} shows that the collision rate depends strongly on the seeds.
+
+\begin{table}[t]
+\centering
+\caption{Collision and success rates and mean cross-track error $|e|$, 50 episodes per set. Brackets:
+95\,\% Wilson confidence interval of the collision rate. Rule: simple CPA-based avoidance rule.
+Replication: second ensemble with new seeds (Section~\ref{sec:robust}).}
+\label{tab:perf}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Set & Policy & Collision & Success & $|e|$ [m] \\
+\midrule
+Hidden      & LOS, no avoidance & 0.84 [0.72, 0.92] & 0.16 & 3.7 \\
+intention   & Rule              & 0.04 [0.01, 0.14] & 0.92 & 67.4 \\
+            & QR-DQN ensemble   & 0.04 [0.01, 0.14] & 0.88 & 17.4 \\
+            & Replication       & 0.24 [0.14, 0.37] & 0.72 & 15.0 \\
+No target   & LOS, no avoidance & 0.00 [0.00, 0.07] & 1.00 & 2.9 \\
+            & QR-DQN ensemble   & 0.00 [0.00, 0.07] & 1.00 & 2.8 \\
+Target      & LOS, no avoidance & 0.92 [0.81, 0.97] & 0.08 & 3.4 \\
+10~m/s      & Rule              & 0.00 [0.00, 0.07] & 0.90 & 70.7 \\
+            & QR-DQN ensemble   & 0.12 [0.06, 0.24] & 0.88 & 14.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Aleatoric uncertainty along the encounter}
+Fig.~\ref{fig:test1} shows the estimates relative to the time of closest approach.
+$\sigma_{\mathrm{ale}}$ is highest at the start of the encounter (55), before the target has had the
+chance to manoeuvre. It decreases to 31--37 in the last 45~s before the crossing and drops to about 5
+within 45~s after it. Without a target it is 2.1. This agrees with the expectation: the uncertainty is
+high while the hidden intention can still change the outcome, and low when the outcome is decided.
+$\sigma_{\mathrm{epi}}$ stays between 21 and 31 before the crossing, but increases after passing, to 41
+at 115~s. A likely reason is that the relative position of the receding target keeps growing in the
+observation, and the largest distances occur only in the last decisions of each episode, so they are
+rare in training. The truncation at the end of the path is an unlikely cause, since the estimates stay
+low without a target.
+
+In the calibration test, the predicted $\sigma_{\mathrm{ale}}$ is on average 1.3 times the actual spread
+of the returns. The two are correlated (Spearman $\rho = 0.37$, $p = 0.017$), while
+$\sigma_{\mathrm{epi}}$ is not ($\rho = 0.02$). This is what the theory predicts: only the aleatoric
+estimate should follow the randomness of the outcome. In 17 of the 40 states all rollouts gave the same
+return, so the outcome was already decided. In 8 of them the time window for a manoeuvre had passed
+($t > 0.8\,t_{\mathrm{cross}}$); in others the target had, for example, already manoeuvred, so its
+intention was known. The predicted $\sigma_{\mathrm{ale}}$ was still about 47 in these states. In the
+remaining 23 states the correlation is stronger ($\rho = 0.58$, $p = 0.004$), but the spread is
+underestimated (49 vs.\ 65). The agent observes neither the elapsed time nor whether a change in the
+target's motion was its one manoeuvre. Whether the outcome is decided is therefore only partly visible,
+which limits how well the estimate can be calibrated (Section~\ref{sec:decomp}).
+
+\begin{figure}[t]
+\centering
+\figorbox{\columnwidth}{figures/fig_encounter.pdf}
+\caption{Aleatoric (left) and epistemic (right) uncertainty against time relative to the closest point
+of approach, hidden intention, 50 episodes. Solid: main ensemble, with the band showing $\pm1$ standard
+deviation over the decisions in each 10~s bin. Dashed: replication ensemble
+(Section~\ref{sec:robust}). Dotted: main ensemble without a target.}
+\label{fig:test1}
+\end{figure}
+
+\subsection{Epistemic uncertainty and target speed}\label{sec:epi}
+Fig.~\ref{fig:test3} shows the result with fixed intention. $\sigma_{\mathrm{epi}}$ increases from 28 at
+2~m/s to 35 at 5~m/s, and further to 55 at 10~m/s, while $\sigma_{\mathrm{ale}}$ stays between 22 and
+27. In this ensemble, each estimate thus responds mainly to its own source. The two epistemic measures
+differ by less than 3\,\%, so by \eqref{eq:episplit} the members disagree almost only about the
+expected return, not about the shape of the distribution, as in Fig.~\ref{fig:decomp}(b). Collisions
+occur only outside the training range. At 10~m/s the members also act very differently: two of them
+complete the path in only 34 and 38\,\% of the episodes, and one collides in 58\,\%, while the ensemble
+succeeds in 88\,\%. High epistemic uncertainty thus coincides with members that disagree in practice.
+
+$\sigma_{\mathrm{epi}}$ already increases inside the training range. Since the training speeds are
+uniform on 2--5~m/s, this is not explained by fewer training episodes at 5~m/s. Two possible reasons,
+not tested here, are that the value level grows with target speed (mean return 25 at 2~m/s and 112 at
+5~m/s) while the disagreement is measured in return units, and that a faster target gives a shorter
+encounter, with fewer training states per episode. The values are also averaged over the whole
+episode, including the part after passing, where $\sigma_{\mathrm{epi}}$ increases
+(Fig.~\ref{fig:test1}).
+
+$\sigma_{\mathrm{ale}}$ stays at about the training level even though the episodes with fixed intention
+are deterministic. This is expected from Section~\ref{sec:decomp}: the agent does not know that the
+intention is fixed, and from its point of view the target may still manoeuvre.
+
+With all members taken from the same checkpoint, $\sigma_{\mathrm{epi}}$ without a target fell from 14.6
+at 50\,000 to 13.1 and 11.0 at 100\,000 and 150\,000 decisions, as expected. On training states with a
+target, however, it rose from 13 to 19 and 22. The expectation therefore holds only partly: where the
+task is simple the members converge, but in the encounter they have not yet converged to the same
+avoidance manoeuvre (Section~\ref{sec:decomp}).
+
+\begin{figure}[t]
+\centering
+\figorbox{\columnwidth}{figures/fig_speed.pdf}
+\caption{Uncertainty (left) and collision rate (right) against target speed with fixed intention,
+50 episodes per speed. Solid: main ensemble; dashed: replication ensemble. EQN: variance of the
+members' Q-values. The grey area is the training range.}
+\label{fig:test3}
+\end{figure}
+
+\subsection{Robustness: new seeds and longer training}\label{sec:robust}
+\emph{Replication with new seeds.} Training is deterministic for a given seed: a rerun with the same
+seeds gave bit-identical networks. A rerun therefore tests the code, not the method. Instead, a
+second ensemble of five new seeds (5--9) was trained and evaluated exactly as the main ensemble. Before
+it was evaluated, the criteria in Table~\ref{tab:robust} were written down for a replicated result.
+
+The uncertainty patterns were replicated. $\sigma_{\mathrm{ale}}$ fell after passing by the same factor
+as in the main ensemble (Fig.~\ref{fig:test1}), it correlated with the empirical spread of the returns,
+and $\sigma_{\mathrm{epi}}$ grew with target speed (Fig.~\ref{fig:test3}). The performance was not
+replicated. The replication ensemble collided in 24\,\% of the episodes with hidden intention, and its
+members in 8--50\,\%, against 2--10\,\% for the members of the main ensemble. The two weakest members
+had their best checkpoint selected early, at 80\,000 and 100\,000 decisions, from 10 noisy evaluation
+episodes. The ensemble also collided at target speeds inside the training range, most often at 2~m/s,
+and $\sigma_{\mathrm{ale}}$ fell with speed together with the collision rate, so it was not flat.
+Combining all ten members, which is not an independent test, gave 6\,\% collisions and met all
+criteria. The 4\,\% of the main ensemble is thus a favourable draw. After 150\,000 decisions the
+training is not stable enough for one ensemble of five to be representative.
+
+\begin{table}[t]
+\centering
+\caption{Criteria for a replicated result, written down before the replication ensemble was
+evaluated, and the same quantities for the other ensembles. Both: all ten members. 375k: main ensemble
+trained to 375\,000 decisions, final models. Bold: criterion not met. Before CPA: mean over $-115$ to
+$-5$~s; after passing: $+45$ to $+115$~s.}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright}p{0.34\columnwidth}cccc@{}}
+\toprule
+Criterion & Main & Repl. & Both & 375k \\
+ & seeds 0--4 & 5--9 & $K = 10$ & 0--4 \\
+\midrule
+$\sigma_{\mathrm{ale}}$ before CPA $\geq 2\times$ after passing & 8.2 & 8.2 & 8.4 & \textbf{1.0} \\
+Spearman($\sigma_{\mathrm{ale}}$, empirical) $> 0$ & 0.37 & 0.31 & 0.39 & 0.28 \\
+$\sigma_{\mathrm{epi}}$(10~m/s) $\geq 1.3\times$ mean over 2--5~m/s & 1.80 & 1.49 & 1.41 & 1.54 \\
+$\sigma_{\mathrm{ale}}$ change from 2 to 10~m/s $< 20\,\%$ & $-4\,\%$ & $\mathbf{-46\,\%}$ & $-10\,\%$ & $\mathbf{+74\,\%}$ \\
+Collision rate, hidden intention $\leq 0.10$ & 0.04 & \textbf{0.24} & 0.06 & 0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Longer training.} The evaluation return of the main ensemble was still increasing at 150\,000
+decisions, so its training was continued to 375\,000 decisions with the same exploration schedule. Its
+first 150\,000 decisions were identical to the main run. With all members taken from the final model,
+performance improved (return with hidden intention $+59$ vs.\ $+42$, cross-track error without a target
+1.6 vs.\ 2.8~m). The separation, however, became less clear (Table~\ref{tab:robust}). After passing,
+$\sigma_{\mathrm{ale}}$ stayed at about 30 and rose to 45 towards the end of the episode instead of
+falling to 5. It also rose with target speed, and collisions at 8--10~m/s increased to 30--34\,\%. When
+the best checkpoints were used instead, the members came from 180\,000 to 340\,000 decisions, and
+$\sigma_{\mathrm{epi}}$ without a target rose from 5.5 to 35.6: members trained for different lengths
+disagree, and this appears as epistemic uncertainty. The clean separation of the main result is
+therefore not robust to longer training.
+
+\subsection{Limitations}
+\emph{Rare catastrophic outcomes.} Two effects limit how well a rare, large penalty is represented.
+(i) \emph{Resolution of the tail.} With $N = 32$ the lowest quantile level is $1/64 \approx 1.6\,\%$. If
+the probability of a collision from a state is lower than this, no quantile represents it, and neither
+the Q-value nor $\sigma_{\mathrm{ale}}$ reflects the size of the penalty. (ii) \emph{Size of large
+errors.} For errors larger than $\kappa$ the loss \eqref{eq:qloss} is linear, so the gradient carries
+only the sign of the error, and the Adam optimizer also normalizes gradient sizes. The size of a large,
+rare error therefore hardly enters the updates. During development, collision penalties of $-50$,
+$-200$ and $-500$ gave identical networks, also in states just before a collision, where its probability
+is far above 1.6\,\%. This is effect (ii), not (i). A dense proximity penalty, which gives frequent
+small errors, was needed for the agent to learn avoidance.
+
+\emph{Ensemble.} The members differ only in seed, and the epistemic estimate has a high baseline even in
+the training distribution (about 14 without a target and 27--29 with a target). It is higher still when
+the members come from different training lengths (46.5 without a target in the replication, with best
+checkpoints from 80\,000 to 150\,000 decisions). Only relative changes are meaningful. The baseline is
+probably caused by incomplete convergence and by members that have learned different manoeuvres
+(Section~\ref{sec:decomp}). Random prior networks and bootstrapping, as in EQN, address a different
+problem: they make the members disagree where there is no data, so that $\sigma_{\mathrm{epi}}$ is not
+underestimated there (Section~\ref{sec:ours}).
+
+\emph{Training and selection.} After 150\,000 decisions the results vary considerably between seeds,
+and selecting the best checkpoint from 10 evaluation episodes is unreliable. In the replication, the
+largest value of $\sigma_{\mathrm{epi}}$ in an episode was not higher in episodes with a collision.
+
+\emph{Reward.} The path reward can be negative far from the path, while a collision ends the episode, so
+a large detour can give a lower return than a collision. A simple avoidance rule with 4\,\% collisions
+had a lower return than LOS guidance with 84\,\%.
+
+\emph{Scenario.} There is one encounter type, own speed is fixed, the target is a kinematic point with
+at most one manoeuvre, and there is no current or waves. COLREG \cite{imo1972colregs} is out of scope.
+\todo{report the side of avoidance; crossing from starboard makes own ship the give-way vessel}
+
+% ===========================================================================
+\section{Conclusions}\label{sec:conclusion}
+
+This paper has presented how aleatoric and epistemic uncertainty can be separated in DRL by combining
+distributional RL with an ensemble of networks, following Clements et al.\ and Hoel et al. The two
+estimates measure the spread along the quantiles and the disagreement between the members, and add up
+to the total variance. Which situations they can tell apart depends on what the agent observes.
+
+In a simulation study with five seeded QR-DQN agents in a ship crossing encounter, the aleatoric
+estimate followed the hidden intention of the other vessel, and the epistemic estimate increased with
+target speed and was highest outside the training range, while the aleatoric estimate stayed nearly
+constant. A second ensemble with new seeds, tested against criteria written down in advance, repeated
+the uncertainty patterns, but not the low collision rate. With longer training, performance improved but
+the separation became less clear. With seed-only ensembles and short training, the estimates therefore
+depend on which members and checkpoints are used. Noise that was not visible in the observation gave
+no signal.
+
+Future work includes random prior networks for a better epistemic estimate, larger ensembles or a
+common checkpoint for all members, using the estimates in a confidence criterion with a backup
+controller as in \cite{hoel2023ensemble}, more encounter types, COLREG-compliant behaviour, and ways to
+represent rare catastrophic outcomes.
+
+% ===========================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

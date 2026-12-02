@@ -1,0 +1,25 @@
+{
+ "rho_cal_ale": -0.5161307976705554,
+ "rho_cal_epi": 0.17872772554470245,
+ "coll_stats": {
+  "ale": {
+   "collision_max_mean": 0.9005375915539453,
+   "n_collision": 147,
+   "no_collision_max_mean": 0.9109672909287453,
+   "n_no_collision": 13
+  },
+  "epi": {
+   "collision_max_mean": 11.038482274754633,
+   "n_collision": 147,
+   "no_collision_max_mean": 15.464750915275165,
+   "n_no_collision": 13
+  }
+ },
+ "members": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ]
+}
